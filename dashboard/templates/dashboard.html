@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Sentinel — Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4><i class="bi bi-speedometer2 me-2"></i>Dashboard</h4>
+        <span class="text-muted">System overview and recent activity</span>
+    </div>
+    <div>
+        <span class="badge bg-secondary">
+            <i class="bi bi-bell"></i> {{ unack_count }} unacknowledged
+        </span>
+    </div>
+</div>
+
+<!-- Severity Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col">
+        <div class="card stat-card">
+            <div class="stat-number" style="color: var(--sentinel-red);">
+                {{ alert_counts.get('critical', 0) }}
+            </div>
+            <div class="stat-label">Critical</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card stat-card">
+            <div class="stat-number" style="color: var(--sentinel-orange);">
+                {{ alert_counts.get('high', 0) }}
+            </div>
+            <div class="stat-label">High</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card stat-card">
+            <div class="stat-number" style="color: var(--sentinel-yellow);">
+                {{ alert_counts.get('medium', 0) }}
+            </div>
+            <div class="stat-label">Medium</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card stat-card">
+            <div class="stat-number" style="color: var(--sentinel-accent);">
+                {{ alert_counts.get('low', 0) }}
+            </div>
+            <div class="stat-label">Low</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card stat-card">
+            <div class="stat-number" style="color: var(--sentinel-text-muted);">
+                {{ alert_counts.get('info', 0) }}
+            </div>
+            <div class="stat-label">Info</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Recent Events -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-1"></i> Recent Events</span>
+                <small class="text-muted">Last 20</small>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_events %}
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Severity</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in recent_events %}
+                        <tr>
+                            <td class="text-nowrap">{{ event.timestamp[:19] }}</td>
+                            <td>
+                                <span class="badge badge-{{ event.severity }}">
+                                    {{ event.severity }}
+                                </span>
+                            </td>
+                            <td>{{ event.event_type }}</td>
+                            <td>{{ event.source_module }}</td>
+                            <td class="text-muted text-truncate" style="max-width: 300px;">
+                                {{ event.data_json[:80] }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-shield-check" style="font-size: 3rem;"></i>
+                    <p class="mt-2">No events recorded yet. Sentinel is standing by.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Module Status & Quick Stats -->
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-activity me-1"></i> Module Status
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="status-dot status-stopped"></span>
+                    <span>YARA Scanner</span>
+                    <span class="ms-auto badge bg-secondary">Phase 2</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                    <span class="status-dot status-stopped"></span>
+                    <span>File Integrity</span>
+                    <span class="ms-auto badge bg-secondary">Phase 3</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                    <span class="status-dot status-stopped"></span>
+                    <span>Process Inspector</span>
+                    <span class="ms-auto badge bg-secondary">Phase 4</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                    <span class="status-dot status-stopped"></span>
+                    <span>Network Monitor</span>
+                    <span class="ms-auto badge bg-secondary">Phase 5</span>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="status-dot status-stopped"></span>
+                    <span>VirusTotal</span>
+                    <span class="ms-auto badge bg-secondary">Phase 6</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-database me-1"></i> Threat Intel
+            </div>
+            <div class="card-body">
+                {% if intel_counts %}
+                    {% for itype, count in intel_counts.items() %}
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">{{ itype }}</span>
+                        <span>{{ count }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <span class="text-muted">No threat intel loaded yet.</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-broadcast me-1"></i> Event Bus
+            </div>
+            <div class="card-body">
+                {% for event_type, count in subscribers.items() %}
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">{{ event_type }}</span>
+                    <span>{{ count }} subscriber{{ 's' if count != 1 }}</span>
+                </div>
+                {% endfor %}
+                {% if not subscribers %}
+                <span class="text-muted">No subscribers registered.</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh dashboard every 5 seconds
+    setInterval(async () => {
+        try {
+            const resp = await fetch('/api/status');
+            const data = await resp.json();
+            // Future: update DOM with fresh data
+        } catch (e) {
+            console.debug('Status refresh failed:', e);
+        }
+    }, 5000);
+</script>
+{% endblock %}

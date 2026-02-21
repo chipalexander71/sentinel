@@ -1,0 +1,64 @@
+# Sentinel - Local Security Monitor
+# .gitignore
+
+# ── Python ──────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# ── Sentinel runtime data ───────────────────────
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/threat_intel/*.txt
+data/threat_intel/*.csv
+logs/*.log
+logs/*.log.*
+
+# ── Secrets & API keys ─────────────────────────
+.env
+*.env
+secrets.yaml
+
+# ── YARA rules (community downloads, not custom) ─
+# Keep custom rules, ignore bulk downloads
+scanner/rules/malware/*.yar
+scanner/rules/suspicious/*.yar
+!scanner/rules/custom/
+
+# ── IDE / Editor ────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# ── OS files ────────────────────────────────────
+Thumbs.db
+.DS_Store
+Desktop.ini
+ehthumbs.db
+
+# ── Testing / Coverage ──────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ── GeoIP database (large, downloaded at runtime) ─
+*.mmdb

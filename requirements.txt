@@ -1,0 +1,31 @@
+# Sentinel - Local Security Monitor
+# Python 3.11+
+
+# Core
+pyyaml>=6.0.0
+apscheduler>=3.10.0
+rich>=13.0.0
+
+# Scanning
+yara-python>=4.3.0
+
+# Monitoring
+watchdog>=3.0.0
+psutil>=5.9.0
+
+# Network & Threat Intel
+requests>=2.31.0
+geoip2>=4.7.0
+
+# String similarity (process name spoof detection)
+python-Levenshtein>=0.21.0
+
+# Dashboard
+flask>=3.0.0
+
+# Desktop notifications
+plyer>=2.1.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0

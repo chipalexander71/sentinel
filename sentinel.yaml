@@ -1,0 +1,92 @@
+sentinel:
+  db_path: "./data/sentinel.db"
+  log_level: "INFO"
+  log_file: "./logs/sentinel.log"
+  log_max_bytes: 10485760  # 10 MB
+  log_backup_count: 5
+
+scanner:
+  yara_rules_dir: "./scanner/rules/"
+  scan_profiles:
+    quick:
+      - "~/Downloads"
+      - "~/Desktop"
+      - "%TEMP%"
+    full:
+      - "~/"
+  max_file_size_mb: 100
+  worker_threads: 4
+  schedule: "0 2 * * *"
+
+integrity:
+  monitored_paths:
+    - path: "~/Downloads"
+      recursive: true
+      alert_on: [created, modified, deleted]
+    - path: "~/Documents"
+      recursive: true
+      alert_on: [created, modified, deleted]
+  exclude_patterns:
+    - "*.log"
+    - "*.tmp"
+    - "~$*"
+    - "*.swp"
+    - "Thumbs.db"
+  baseline_refresh: "weekly"
+
+processes:
+  scan_interval_seconds: 30
+  suspicious_paths:
+    - "%TEMP%"
+    - "%APPDATA%"
+  name_spoof_targets:
+    - "svchost.exe"
+    - "csrss.exe"
+    - "lsass.exe"
+    - "explorer.exe"
+    - "services.exe"
+    - "smss.exe"
+    - "winlogon.exe"
+  parent_child_rules:
+    - parent: "WINWORD.EXE"
+      child_blocked: ["powershell.exe", "cmd.exe", "wscript.exe", "cscript.exe"]
+    - parent: "EXCEL.EXE"
+      child_blocked: ["powershell.exe", "cmd.exe", "mshta.exe", "wscript.exe"]
+    - parent: "OUTLOOK.EXE"
+      child_blocked: ["powershell.exe", "cmd.exe", "mshta.exe"]
+
+network:
+  poll_interval_seconds: 10
+  blocklist_urls:
+    - "https://feodotracker.abuse.ch/downloads/ipblocklist.txt"
+  flag_countries: []
+  beaconing_threshold:
+    min_connections: 5
+    interval_variance_pct: 15
+  exfil_threshold_mb: 50
+  connection_history_days: 7
+
+virustotal:
+  api_key: ""  # Use environment variable SENTINEL_VT_API_KEY
+  requests_per_minute: 4
+  daily_limit: 500
+  cache_ttl_hours: 24
+  auto_lookup:
+    new_downloads: true
+    unknown_processes: true
+    flagged_connections: true
+
+dashboard:
+  host: "127.0.0.1"
+  port: 5000
+  refresh_interval_seconds: 5
+
+alerting:
+  desktop_notifications: true
+  sound_on_critical: true
+  email:
+    enabled: false
+    smtp_server: ""
+    smtp_port: 587
+    from_addr: ""
+    to_addr: ""
